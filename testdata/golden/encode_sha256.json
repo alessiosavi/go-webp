@@ -1,0 +1,14 @@
+{
+  "testdata/1_webp_ll.png#lossless": "17d8941511e647f47a6f1899cb04690486eba9509b7cb630d1bab52e3cc0589a",
+  "testdata/1_webp_ll.png#lossy_q90": "1e8716c49a7f78909d30c297867f6aee74214ce09d5f701ad4df028e63893197",
+  "testdata/2_webp_ll.png#lossless": "3e671d149df119da6499ee383cf3253094555870f6bc5779761c8841f9645169",
+  "testdata/2_webp_ll.png#lossy_q90": "166d1bdf8c0d5f79765761c8bd935319080128d262b388e5887cf63cc0fb788d",
+  "testdata/3_webp_ll.png#lossless": "431cced297059fa0cf20328ba5e8c3c5b96d83ab1712c397ebb0472854fcb052",
+  "testdata/3_webp_ll.png#lossy_q90": "3701f197458a77659de89eaf38d3b9bf21d399f4c69d74b8f2f3637a767f8947",
+  "testdata/4_webp_ll.png#lossless": "380dd2eb110f383f579334bb6cd26b265d593903b836b70852a5e24486c6d51d",
+  "testdata/4_webp_ll.png#lossy_q90": "4bcde91e20b5dfe5c6ff3a194fa5ca051bf4cb3b074fe60529890535bd888a58",
+  "testdata/5_webp_ll.png#lossless": "a760ee335fa427839df2ee70e02bf1440828cadfc712c95bc828b5cf42fe18d3",
+  "testdata/5_webp_ll.png#lossy_q90": "82ecff2b561aa2495e095d0cc7cce873b1e29c40593b25b0c8a190a7b1c21998",
+  "testdata/video-001.png#lossless": "b886534245c69d73f77139977fdaaade2e3f46a9860383e46d5ab22df04518f6",
+  "testdata/video-001.png#lossy_q90": "53a6710abd6db0f3b49780b9ee8eea7388469cecda94384aaa1fecd346c68046"
+}
