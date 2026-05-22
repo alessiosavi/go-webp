@@ -24,10 +24,6 @@ type Options struct {
 	Exact    bool    // Preserve RGB values in transparent area.
 }
 
-type colorModeler interface {
-	ColorModel() color.Model
-}
-
 func Save(name string, m image.Image, opt *Options) (err error) {
 	f, err := os.Create(name)
 	if err != nil {

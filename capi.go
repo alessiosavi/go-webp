@@ -67,7 +67,7 @@ func webpDecodeGray(data []byte) (pix []byte, width, height int, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	pix = make([]byte, int(cw*ch*1))
-	copy(pix, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(pix):len(pix)])
+	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
 	width, height = int(cw), int(ch)
 	return
 }
@@ -87,7 +87,7 @@ func webpDecodeRGB(data []byte) (pix []byte, width, height int, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	pix = make([]byte, int(cw*ch*3))
-	copy(pix, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(pix):len(pix)])
+	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
 	width, height = int(cw), int(ch)
 	return
 }
@@ -107,7 +107,7 @@ func webpDecodeRGBA(data []byte) (pix []byte, width, height int, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	pix = make([]byte, int(cw*ch*4))
-	copy(pix, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(pix):len(pix)])
+	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
 	width, height = int(cw), int(ch)
 	return
 }
@@ -168,7 +168,7 @@ func webpEncodeGray(pix []byte, width, height, stride int, quality float32) (out
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -195,7 +195,7 @@ func webpEncodeRGB(pix []byte, width, height, stride int, quality float32) (outp
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -222,7 +222,7 @@ func webpEncodeRGBA(pix []byte, width, height, stride int, quality float32) (out
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -249,7 +249,7 @@ func webpEncodeLosslessGray(pix []byte, width, height, stride int) (output []byt
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -276,7 +276,7 @@ func webpEncodeLosslessRGB(pix []byte, width, height, stride int) (output []byte
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -303,7 +303,7 @@ func webpEncodeLosslessRGBA(exact int, pix []byte, width, height, stride int) (o
 	defer C.free(unsafe.Pointer(cptr))
 
 	output = make([]byte, int(cptr_size))
-	copy(output, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(output):len(output)])
+	copy(output, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(output)))
 	return
 }
 
@@ -325,7 +325,7 @@ func webpGetEXIF(data []byte) (metadata []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	metadata = make([]byte, int(cptr_size))
-	copy(metadata, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(metadata):len(metadata)])
+	copy(metadata, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(metadata)))
 	return
 }
 func webpGetICCP(data []byte) (metadata []byte, err error) {
@@ -346,7 +346,7 @@ func webpGetICCP(data []byte) (metadata []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	metadata = make([]byte, int(cptr_size))
-	copy(metadata, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(metadata):len(metadata)])
+	copy(metadata, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(metadata)))
 	return
 }
 func webpGetXMP(data []byte) (metadata []byte, err error) {
@@ -367,7 +367,7 @@ func webpGetXMP(data []byte) (metadata []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	metadata = make([]byte, int(cptr_size))
-	copy(metadata, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(metadata):len(metadata)])
+	copy(metadata, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(metadata)))
 	return
 }
 func webpGetMetadata(data []byte, format string) (metadata []byte, err error) {
@@ -408,7 +408,7 @@ func webpSetEXIF(data, metadata []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
 func webpSetICCP(data, metadata []byte) (newData []byte, err error) {
@@ -430,7 +430,7 @@ func webpSetICCP(data, metadata []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
 func webpSetXMP(data, metadata []byte) (newData []byte, err error) {
@@ -452,7 +452,7 @@ func webpSetXMP(data, metadata []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
 func webpSetMetadata(data, metadata []byte, format string) (newData []byte, err error) {
@@ -492,7 +492,7 @@ func webpDelEXIF(data []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
 func webpDelICCP(data []byte) (newData []byte, err error) {
@@ -513,7 +513,7 @@ func webpDelICCP(data []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
 func webpDelXMP(data []byte) (newData []byte, err error) {
@@ -534,6 +534,6 @@ func webpDelXMP(data []byte) (newData []byte, err error) {
 	defer C.free(unsafe.Pointer(cptr))
 
 	newData = make([]byte, int(cptr_size))
-	copy(newData, ((*[1 << 30]byte)(unsafe.Pointer(cptr)))[0:len(newData):len(newData)])
+	copy(newData, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(newData)))
 	return
 }
