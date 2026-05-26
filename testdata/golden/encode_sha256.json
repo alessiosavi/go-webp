@@ -1,14 +1,14 @@
 {
-  "testdata/1_webp_ll.png#lossless": "17d8941511e647f47a6f1899cb04690486eba9509b7cb630d1bab52e3cc0589a",
+  "testdata/1_webp_ll.png#lossless": "2d5fecbcc54beccb688b1728ec3c6d50eab76db7ecbeb4433f27667ec9c78740",
   "testdata/1_webp_ll.png#lossy_q90": "1e8716c49a7f78909d30c297867f6aee74214ce09d5f701ad4df028e63893197",
-  "testdata/2_webp_ll.png#lossless": "3e671d149df119da6499ee383cf3253094555870f6bc5779761c8841f9645169",
-  "testdata/2_webp_ll.png#lossy_q90": "166d1bdf8c0d5f79765761c8bd935319080128d262b388e5887cf63cc0fb788d",
-  "testdata/3_webp_ll.png#lossless": "431cced297059fa0cf20328ba5e8c3c5b96d83ab1712c397ebb0472854fcb052",
-  "testdata/3_webp_ll.png#lossy_q90": "3701f197458a77659de89eaf38d3b9bf21d399f4c69d74b8f2f3637a767f8947",
-  "testdata/4_webp_ll.png#lossless": "380dd2eb110f383f579334bb6cd26b265d593903b836b70852a5e24486c6d51d",
+  "testdata/2_webp_ll.png#lossless": "80cf3da5bf3dacd744ad07feda213a51c7e17bbfc1c0111446b945c44dd95bef",
+  "testdata/2_webp_ll.png#lossy_q90": "a03ed44418b4c068a6b57d1d69c1fba735d0c0beba02f19cd197dfeed89b392e",
+  "testdata/3_webp_ll.png#lossless": "242dc86813867a2ecf09d717c67465735d49945448c055c7791195119c55cc44",
+  "testdata/3_webp_ll.png#lossy_q90": "70f77511dc202c2b341312f1bbccc136d5bf662bac9ce34e5d22ffb1b756fd7c",
+  "testdata/4_webp_ll.png#lossless": "f5925db081502678f5a6eada9c3c4e499da48f82a51a5ab79d9988c0efde6016",
   "testdata/4_webp_ll.png#lossy_q90": "4bcde91e20b5dfe5c6ff3a194fa5ca051bf4cb3b074fe60529890535bd888a58",
-  "testdata/5_webp_ll.png#lossless": "a760ee335fa427839df2ee70e02bf1440828cadfc712c95bc828b5cf42fe18d3",
-  "testdata/5_webp_ll.png#lossy_q90": "82ecff2b561aa2495e095d0cc7cce873b1e29c40593b25b0c8a190a7b1c21998",
-  "testdata/video-001.png#lossless": "b886534245c69d73f77139977fdaaade2e3f46a9860383e46d5ab22df04518f6",
+  "testdata/5_webp_ll.png#lossless": "a9b45b38fcf44ac812ec2c47b709cd87caa9d96ef9d80196862085d09495b525",
+  "testdata/5_webp_ll.png#lossy_q90": "8b87aad17fa726cc5b7e6e791a1f5c8d3b464997881d4ffbf936920ee7afa77c",
+  "testdata/video-001.png#lossless": "293904ec9bc0174b63bd5661876c0996b85bfd3d069ebf7229f3c7ccd42a5fb3",
   "testdata/video-001.png#lossy_q90": "53a6710abd6db0f3b49780b9ee8eea7388469cecda94384aaa1fecd346c68046"
 }
