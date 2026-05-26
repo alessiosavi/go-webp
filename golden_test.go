@@ -149,6 +149,29 @@ func TestGoldenEncode(t *testing.T) {
 	checkGolden(t, encodeGoldenFile, got)
 }
 
+func TestDecodeRGBAInto(t *testing.T) {
+	data, err := os.ReadFile("testdata/1_webp_ll.webp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref, err := DecodeRGBA(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := image.NewRGBA(ref.Bounds())
+	if err := DecodeRGBAInto(data, dst); err != nil {
+		t.Fatal(err)
+	}
+	if sha256hex(dst.Pix) != sha256hex(ref.Pix) {
+		t.Error("DecodeRGBAInto produced different pixels than DecodeRGBA")
+	}
+	// wrong-size destination must error, not corrupt memory
+	small := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	if err := DecodeRGBAInto(data, small); err == nil {
+		t.Error("expected error for mismatched destination size")
+	}
+}
+
 // TestEncodeRoundTrip is version-independent: it survives the libwebp upgrade.
 // Exact lossless preserves every byte (including RGB under alpha=0), so the
 // decoded pixels must equal the encoder input exactly.
