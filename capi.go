@@ -53,64 +53,77 @@ func webpGetInfo(data []byte) (width, height int, hasAlpha bool, err error) {
 	return
 }
 
+// webpDecodeInto decodes data into dst (already sized w*h*channels) in place.
+func webpDecodeInto(data, dst []byte, w, h, channels int) error {
+	var res C.int
+	src := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+	out := (*C.uint8_t)(unsafe.Pointer(&dst[0]))
+	switch channels {
+	case 1:
+		res = C.webpDecodeGrayInto(src, C.size_t(len(data)), C.int(w), C.int(h), C.int(w), out)
+	case 3:
+		res = C.webpDecodeRGBInto(src, C.size_t(len(data)), C.int(w), C.int(h), C.int(3*w), out)
+	case 4:
+		res = C.webpDecodeRGBAInto(src, C.size_t(len(data)), C.int(w), C.int(h), C.int(4*w), out)
+	}
+	if res != C.VP8_STATUS_OK {
+		return errors.New("webpDecodeInto: decode failed")
+	}
+	return nil
+}
+
 func webpDecodeGray(data []byte) (pix []byte, width, height int, err error) {
 	if len(data) == 0 {
-		err = errors.New("webpDecodeGray: bad arguments")
-		return
+		return nil, 0, 0, errors.New("webpDecodeGray: bad arguments")
 	}
-
-	var cw, ch C.int
-	var cptr = C.webpDecodeGray((*C.uint8_t)(unsafe.Pointer(&data[0])), C.size_t(len(data)), &cw, &ch)
-	if cptr == nil {
-		err = errors.New("webpDecodeGray: failed")
-		return
+	w, h, _, err := webpGetInfo(data)
+	if err != nil {
+		return nil, 0, 0, err
 	}
-	defer C.free(unsafe.Pointer(cptr))
-
-	pix = make([]byte, int(cw*ch*1))
-	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
-	width, height = int(cw), int(ch)
-	return
+	if w <= 0 || h <= 0 {
+		return nil, 0, 0, errors.New("webpDecodeGray: bad dimensions")
+	}
+	pix = make([]byte, w*h*1)
+	if err = webpDecodeInto(data, pix, w, h, 1); err != nil {
+		return nil, 0, 0, err
+	}
+	return pix, w, h, nil
 }
 
 func webpDecodeRGB(data []byte) (pix []byte, width, height int, err error) {
 	if len(data) == 0 {
-		err = errors.New("webpDecodeRGB: bad arguments")
-		return
+		return nil, 0, 0, errors.New("webpDecodeRGB: bad arguments")
 	}
-
-	var cw, ch C.int
-	var cptr = C.webpDecodeRGB((*C.uint8_t)(unsafe.Pointer(&data[0])), C.size_t(len(data)), &cw, &ch)
-	if cptr == nil {
-		err = errors.New("webpDecodeRGB: failed")
-		return
+	w, h, _, err := webpGetInfo(data)
+	if err != nil {
+		return nil, 0, 0, err
 	}
-	defer C.free(unsafe.Pointer(cptr))
-
-	pix = make([]byte, int(cw*ch*3))
-	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
-	width, height = int(cw), int(ch)
-	return
+	if w <= 0 || h <= 0 {
+		return nil, 0, 0, errors.New("webpDecodeRGB: bad dimensions")
+	}
+	pix = make([]byte, w*h*3)
+	if err = webpDecodeInto(data, pix, w, h, 3); err != nil {
+		return nil, 0, 0, err
+	}
+	return pix, w, h, nil
 }
 
 func webpDecodeRGBA(data []byte) (pix []byte, width, height int, err error) {
 	if len(data) == 0 {
-		err = errors.New("webpDecodeRGBA: bad arguments")
-		return
+		return nil, 0, 0, errors.New("webpDecodeRGBA: bad arguments")
 	}
-
-	var cw, ch C.int
-	var cptr = C.webpDecodeRGBA((*C.uint8_t)(unsafe.Pointer(&data[0])), C.size_t(len(data)), &cw, &ch)
-	if cptr == nil {
-		err = errors.New("webpDecodeRGBA: failed")
-		return
+	w, h, _, err := webpGetInfo(data)
+	if err != nil {
+		return nil, 0, 0, err
 	}
-	defer C.free(unsafe.Pointer(cptr))
-
-	pix = make([]byte, int(cw*ch*4))
-	copy(pix, unsafe.Slice((*byte)(unsafe.Pointer(cptr)), len(pix)))
-	width, height = int(cw), int(ch)
-	return
+	if w <= 0 || h <= 0 {
+		return nil, 0, 0, errors.New("webpDecodeRGBA: bad dimensions")
+	}
+	pix = make([]byte, w*h*4)
+	if err = webpDecodeInto(data, pix, w, h, 4); err != nil {
+		return nil, 0, 0, err
+	}
+	return pix, w, h, nil
 }
 
 func webpDecodeGrayToSize(data []byte, width, height int) (pix []byte, err error) {

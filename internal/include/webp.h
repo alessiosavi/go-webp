@@ -42,6 +42,13 @@ int webpDecodeRGBAToSize(const uint8_t* data, size_t data_size,
 	int width, int height, int outStride, uint8_t* out
 );
 
+int webpDecodeRGBInto(const uint8_t* data, size_t data_size,
+	int width, int height, int outStride, uint8_t* out);
+int webpDecodeRGBAInto(const uint8_t* data, size_t data_size,
+	int width, int height, int outStride, uint8_t* out);
+int webpDecodeGrayInto(const uint8_t* data, size_t data_size,
+	int width, int height, int outStride, uint8_t* out);
+
 uint8_t* webpEncodeGray(
 	const uint8_t* gray, int width, int height, int stride, float quality_factor,
 	size_t* output_size
