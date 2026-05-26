@@ -1,0 +1,9 @@
+{
+  "testdata/1_webp_a.webp": "f9323fe9095933f183cddce27d3dbaa300798682e3fe06f8515c0c59d8dbe383",
+  "testdata/1_webp_ll.webp": "3876e6e8916d8dc1306b2cdbaec5843cc2813b36c4223f1705788cff7f969c77",
+  "testdata/2_webp_ll.webp": "1e97a1ef227e4b782046fde58b3383c810a992550959ccc81b0a18ca4d061aa6",
+  "testdata/3_webp_ll.webp": "c303999e474ca910a4d64b17d8f511f565016e16fa9c00972e42e5cc9cafde3e",
+  "testdata/4_webp_ll.webp": "119645654327ff99cf0f38991e7670ee9cc4a12637e5ecf2466f2294c2c0f4d4",
+  "testdata/5_webp_ll.webp": "7b0c53ad78c5b62670a8ac87eaad34ca16defc3b28e29c7a4bbd325b6e48ee97",
+  "testdata/photo.lossy.webp": "b1455694ab5c817592b05ba904881ea65978fc3579e002f642cce2867ff69a52"
+}

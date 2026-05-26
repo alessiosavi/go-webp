@@ -127,6 +127,38 @@ func TestGoldenDecodeRGBA(t *testing.T) {
 	checkGolden(t, decodeGoldenFile, got)
 }
 
+func TestGoldenDecodeRGB(t *testing.T) {
+	got := make(map[string]string, len(goldenWebP))
+	for _, name := range goldenWebP {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		img, err := DecodeRGB(data)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		got[name] = sha256hex(img.XPix)
+	}
+	checkGolden(t, "testdata/golden/decode_rgb_sha256.json", got)
+}
+
+func TestGoldenDecodeGray(t *testing.T) {
+	got := make(map[string]string, len(goldenWebP))
+	for _, name := range goldenWebP {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		img, err := DecodeGray(data)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		got[name] = sha256hex(img.Pix)
+	}
+	checkGolden(t, "testdata/golden/decode_gray_sha256.json", got)
+}
+
 func TestGoldenEncode(t *testing.T) {
 	cases := []struct {
 		tag string
