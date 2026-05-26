@@ -27,22 +27,20 @@ func AsPixSilce(slice interface{}) PixSlice {
 }
 
 // Slice reinterprets d's backing array as newSliceType — a zero-copy cast.
-// This is an inherently unsafe reinterpret; reflect.SliceHeader is the
-// documented mechanism for it at the current Go version. Task 3 switches
-// this to reflect.SliceAt once the module targets a newer Go.
 //
 // Convert []byte to []Y:
 //
 //	x := make([]byte, xLen)
 //	y := PixSlice(x).Slice(reflect.TypeOf([]Y(nil))).([]Y)
+//
+// Aliases d's backing array; mutations to the result are visible in d.
 func (d PixSlice) Slice(newSliceType reflect.Type) interface{} {
-	sv := reflect.ValueOf(d)
-	newSlice := reflect.New(newSliceType)
-	hdr := (*reflect.SliceHeader)(unsafe.Pointer(newSlice.Pointer()))
-	hdr.Cap = sv.Cap() * int(sv.Type().Elem().Size()) / int(newSliceType.Elem().Size())
-	hdr.Len = sv.Len() * int(sv.Type().Elem().Size()) / int(newSliceType.Elem().Size())
-	hdr.Data = uintptr(sv.Pointer())
-	return newSlice.Elem().Interface()
+	elemType := newSliceType.Elem()
+	n := len(d) / int(elemType.Size())
+	if n == 0 {
+		return reflect.MakeSlice(newSliceType, 0, 0).Interface()
+	}
+	return reflect.SliceAt(elemType, unsafe.Pointer(&d[0]), n).Interface()
 }
 
 func (d PixSlice) Bytes() (v []byte) {
