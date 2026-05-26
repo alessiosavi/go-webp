@@ -167,6 +167,100 @@ int webpDecodeRGBAToSize(const uint8_t* data, size_t data_size,
 	return WebPDecode(data, data_size, &config);
 }
 
+int webpDecodeRGBInto(const uint8_t* data, size_t data_size,
+		int width, int height, int outStride, uint8_t* out) {
+	WebPDecoderConfig config;
+	if (!WebPInitDecoderConfig(&config)) { return -1; }
+	config.options.use_threads = 1;
+	config.output.colorspace = MODE_RGB;
+	config.output.u.RGBA.rgba = out;
+	config.output.u.RGBA.stride = outStride;
+	config.output.u.RGBA.size = (size_t)outStride * height;
+	config.output.is_external_memory = 1;
+	return WebPDecode(data, data_size, &config);
+}
+
+int webpDecodeRGBAInto(const uint8_t* data, size_t data_size,
+		int width, int height, int outStride, uint8_t* out) {
+	WebPDecoderConfig config;
+	if (!WebPInitDecoderConfig(&config)) { return -1; }
+	config.options.use_threads = 1;
+	config.output.colorspace = MODE_RGBA;
+	config.output.u.RGBA.rgba = out;
+	config.output.u.RGBA.stride = outStride;
+	config.output.u.RGBA.size = (size_t)outStride * height;
+	config.output.is_external_memory = 1;
+	return WebPDecode(data, data_size, &config);
+}
+
+int webpDecodeGrayInto(const uint8_t* data, size_t data_size,
+		int width, int height, int outStride, uint8_t* out) {
+	WebPDecoderConfig config;
+	if (!WebPInitDecoderConfig(&config)) { return -1; }
+	config.options.use_threads = 1;
+	config.output.colorspace = MODE_YUV;
+	int status = WebPDecode(data, data_size, &config);
+	if (status == VP8_STATUS_OK) {
+		int yStride = config.output.u.YUVA.y_stride;
+		const uint8_t* src = config.output.u.YUVA.y;
+		uint8_t* dst = out;
+		for (int i = 0; i < height; ++i) {
+			memmove(dst, src, width);
+			src += yStride;
+			dst += outStride;
+		}
+	}
+	WebPFreeDecBuffer(&config.output);
+	return status;
+}
+
+// encode_picture is the shared encoder for all webpEncode* entry points.
+// It mirrors the simple-API defaults (WEBP_PRESET_DEFAULT) so output stays
+// byte-identical to WebPEncodeRGB/RGBA/Lossless* within a libwebp version,
+// and adds multi-threaded encoding via config.thread_level.
+static uint8_t* encode_picture(
+	const uint8_t* pix, int width, int height, int stride,
+	int channels, int lossless, int exact, float quality_factor,
+	size_t* output_size
+) {
+	WebPConfig config;
+	WebPPicture pic;
+	WebPMemoryWriter wrt;
+	int ok;
+
+	*output_size = 0;
+	if (!WebPConfigPreset(&config, WEBP_PRESET_DEFAULT, quality_factor)) {
+		return NULL;
+	}
+	config.lossless = lossless;
+	config.exact = exact;
+	config.thread_level = 1;
+	if (!WebPValidateConfig(&config) || !WebPPictureInit(&pic)) {
+		return NULL;
+	}
+	pic.use_argb = lossless ? 1 : 0;
+	pic.width = width;
+	pic.height = height;
+	pic.writer = WebPMemoryWrite;
+	pic.custom_ptr = &wrt;
+	WebPMemoryWriterInit(&wrt);
+
+	if (channels == 3) {
+		ok = WebPPictureImportRGB(&pic, pix, stride);
+	} else {
+		ok = WebPPictureImportRGBA(&pic, pix, stride);
+	}
+	ok = ok && WebPEncode(&config, &pic);
+
+	WebPPictureFree(&pic);
+	if (!ok) {
+		WebPMemoryWriterClear(&wrt);
+		return NULL;
+	}
+	*output_size = wrt.size;
+	return wrt.mem;
+}
+
 uint8_t* webpEncodeGray(
 	const uint8_t* gray, int width, int height, int stride, float quality_factor,
 	size_t* output_size
@@ -189,7 +283,7 @@ uint8_t* webpEncodeGray(
 		}
 	}
 
-	*output_size = WebPEncodeRGB(rgb, width, height, width*3, quality_factor, &output);
+	output = encode_picture(rgb, width, height, width*3, 3, 0, 0, quality_factor, output_size);
 	free(rgb);
 	return output;
 }
@@ -198,18 +292,14 @@ uint8_t* webpEncodeRGB(
 	const uint8_t* rgb, int width, int height, int stride, float quality_factor,
 	size_t* output_size
 ) {
-	uint8_t* output = NULL;
-	*output_size = WebPEncodeRGB(rgb, width, height, stride, quality_factor, &output);
-	return output;
+	return encode_picture(rgb, width, height, stride, 3, 0, 0, quality_factor, output_size);
 }
 
 uint8_t* webpEncodeRGBA(
 	const uint8_t* rgba, int width, int height, int stride, float quality_factor,
 	size_t* output_size
 ) {
-	uint8_t* output = NULL;
-	*output_size = WebPEncodeRGBA(rgba, width, height, stride, quality_factor, &output);
-	return output;
+	return encode_picture(rgba, width, height, stride, 4, 0, 0, quality_factor, output_size);
 }
 
 
@@ -235,7 +325,7 @@ uint8_t* webpEncodeLosslessGray(
 		}
 	}
 
-	*output_size = WebPEncodeLosslessRGB(rgb, width, height, width*3, &output);
+	output = encode_picture(rgb, width, height, width*3, 3, 1, 0, 70.0f, output_size);
 	free(rgb);
 	return output;
 }
@@ -245,9 +335,7 @@ uint8_t* webpEncodeLosslessRGB(
 	const uint8_t* rgb, int width, int height, int stride,
 	size_t* output_size
 ) {
-	uint8_t* output = NULL;
-	*output_size = WebPEncodeLosslessRGB(rgb, width, height, stride, &output);
-	return output;
+	return encode_picture(rgb, width, height, stride, 3, 1, 0, 70.0f, output_size);
 }
 
 
@@ -255,36 +343,7 @@ uint8_t* webpEncodeLosslessRGBA(
 	int exact, const uint8_t* rgba, int width, int height, int stride,
 	size_t* output_size
 ) {
-	WebPPicture pic;
-	WebPMemoryWriter wrt;
-	WebPConfig config;
-	int ok;
-
-	if (!WebPConfigPreset(&config, WEBP_PRESET_DEFAULT, 100) || !WebPPictureInit(&pic)) {
-		return 0;
-	}
-
-	config.lossless = 1;
-	config.exact = exact;
-
-	pic.use_argb = 1;
-	pic.width = width;
-	pic.height = height;
-
-	pic.writer = WebPMemoryWrite;
-	pic.custom_ptr = &wrt;
-	WebPMemoryWriterInit(&wrt);
-
-	ok = WebPPictureImportRGBA(&pic, rgba, stride) && WebPEncode(&config, &pic);
-
-	WebPPictureFree(&pic);
-	if (!ok) {
-		WebPMemoryWriterClear(&wrt);
-		return 0;
-	}
-	*output_size = wrt.size;
-
-	return wrt.mem;
+	return encode_picture(rgba, width, height, stride, 4, 1, exact, 100.0f, output_size);
 }
 
 char* webpGetEXIF(const uint8_t* data, size_t data_size, size_t* metadata_size) {

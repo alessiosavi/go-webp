@@ -17,148 +17,115 @@ type PixSlice []byte
 //
 //	x := make([]X, xLen)
 //	y := AsPixSilce(x)
-//
-func AsPixSilce(slice interface{}) (d PixSlice) {
+func AsPixSilce(slice interface{}) PixSlice {
 	sv := reflect.ValueOf(slice)
-	h := (*reflect.SliceHeader)((unsafe.Pointer(&d)))
-	h.Cap = sv.Cap() * int(sv.Type().Elem().Size())
-	h.Len = sv.Len() * int(sv.Type().Elem().Size())
-	h.Data = sv.Pointer()
-	return
+	if sv.Len() == 0 {
+		return nil
+	}
+	n := sv.Len() * int(sv.Type().Elem().Size())
+	return unsafe.Slice((*byte)(unsafe.Pointer(sv.Pointer())), n)
 }
 
-// Slice convert a normal slice to new type slice.
+// Slice reinterprets d's backing array as newSliceType — a zero-copy cast.
 //
 // Convert []byte to []Y:
+//
 //	x := make([]byte, xLen)
 //	y := PixSlice(x).Slice(reflect.TypeOf([]Y(nil))).([]Y)
 //
+// Aliases d's backing array; mutations to the result are visible in d.
 func (d PixSlice) Slice(newSliceType reflect.Type) interface{} {
-	sv := reflect.ValueOf(d)
-	newSlice := reflect.New(newSliceType)
-	hdr := (*reflect.SliceHeader)(unsafe.Pointer(newSlice.Pointer()))
-	hdr.Cap = sv.Cap() * int(sv.Type().Elem().Size()) / int(newSliceType.Elem().Size())
-	hdr.Len = sv.Len() * int(sv.Type().Elem().Size()) / int(newSliceType.Elem().Size())
-	hdr.Data = uintptr(sv.Pointer())
-	return newSlice.Elem().Interface()
+	elemType := newSliceType.Elem()
+	n := len(d) / int(elemType.Size())
+	if n == 0 {
+		return reflect.MakeSlice(newSliceType, 0, 0).Interface()
+	}
+	return reflect.SliceAt(elemType, unsafe.Pointer(&d[0]), n).Interface()
 }
 
 func (d PixSlice) Bytes() (v []byte) {
 	return d
 }
 
-func (d PixSlice) Int8s() (v []int8) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap
-	h1.Len = h0.Len
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Int8s() []int8 {
+	if len(d) < 1 {
+		return nil
+	}
+	return unsafe.Slice((*int8)(unsafe.Pointer(&d[0])), len(d)/1)
 }
 
-func (d PixSlice) Int16s() (v []int16) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 2
-	h1.Len = h0.Len / 2
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Int16s() []int16 {
+	if len(d) < 2 {
+		return nil
+	}
+	return unsafe.Slice((*int16)(unsafe.Pointer(&d[0])), len(d)/2)
 }
 
-func (d PixSlice) Int32s() (v []int32) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 4
-	h1.Len = h0.Len / 4
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Int32s() []int32 {
+	if len(d) < 4 {
+		return nil
+	}
+	return unsafe.Slice((*int32)(unsafe.Pointer(&d[0])), len(d)/4)
 }
 
-func (d PixSlice) Int64s() (v []int64) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 8
-	h1.Len = h0.Len / 8
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Int64s() []int64 {
+	if len(d) < 8 {
+		return nil
+	}
+	return unsafe.Slice((*int64)(unsafe.Pointer(&d[0])), len(d)/8)
 }
 
 func (d PixSlice) Uint8s() []uint8 {
 	return d
 }
 
-func (d PixSlice) Uint16s() (v []uint16) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 2
-	h1.Len = h0.Len / 2
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Uint16s() []uint16 {
+	if len(d) < 2 {
+		return nil
+	}
+	return unsafe.Slice((*uint16)(unsafe.Pointer(&d[0])), len(d)/2)
 }
 
-func (d PixSlice) Uint32s() (v []uint32) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 4
-	h1.Len = h0.Len / 4
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Uint32s() []uint32 {
+	if len(d) < 4 {
+		return nil
+	}
+	return unsafe.Slice((*uint32)(unsafe.Pointer(&d[0])), len(d)/4)
 }
 
-func (d PixSlice) Uint64s() (v []uint64) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 8
-	h1.Len = h0.Len / 8
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Uint64s() []uint64 {
+	if len(d) < 8 {
+		return nil
+	}
+	return unsafe.Slice((*uint64)(unsafe.Pointer(&d[0])), len(d)/8)
 }
 
-func (d PixSlice) Float32s() (v []float32) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 4
-	h1.Len = h0.Len / 4
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Float32s() []float32 {
+	if len(d) < 4 {
+		return nil
+	}
+	return unsafe.Slice((*float32)(unsafe.Pointer(&d[0])), len(d)/4)
 }
 
-func (d PixSlice) Float64s() (v []float64) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 8
-	h1.Len = h0.Len / 8
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Float64s() []float64 {
+	if len(d) < 8 {
+		return nil
+	}
+	return unsafe.Slice((*float64)(unsafe.Pointer(&d[0])), len(d)/8)
 }
 
-func (d PixSlice) Complex64s() (v []complex64) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 16
-	h1.Len = h0.Len / 16
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Complex64s() []complex64 {
+	if len(d) < 8 {
+		return nil
+	}
+	return unsafe.Slice((*complex64)(unsafe.Pointer(&d[0])), len(d)/8)
 }
 
-func (d PixSlice) Complex128s() (v []complex128) {
-	h0 := (*reflect.SliceHeader)(unsafe.Pointer(&d))
-	h1 := (*reflect.SliceHeader)(unsafe.Pointer(&v))
-
-	h1.Cap = h0.Cap / 32
-	h1.Len = h0.Len / 32
-	h1.Data = h0.Data
-	return
+func (d PixSlice) Complex128s() []complex128 {
+	if len(d) < 16 {
+		return nil
+	}
+	return unsafe.Slice((*complex128)(unsafe.Pointer(&d[0])), len(d)/16)
 }
 
 func (d PixSlice) Value(i int, dataType reflect.Kind) float64 {

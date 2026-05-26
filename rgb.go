@@ -7,6 +7,7 @@ package webp
 import (
 	"image"
 	"image/color"
+	"image/draw"
 	"reflect"
 )
 
@@ -87,7 +88,6 @@ func (p *RGBImage) Set(x, y int, c color.Color) {
 	p.XPix[i+0] = c1.R
 	p.XPix[i+1] = c1.G
 	p.XPix[i+2] = c1.B
-	return
 }
 
 func (p *RGBImage) SetRGB(x, y int, c [3]uint8) {
@@ -98,7 +98,6 @@ func (p *RGBImage) SetRGB(x, y int, c [3]uint8) {
 	p.XPix[i+0] = c[0]
 	p.XPix[i+1] = c[1]
 	p.XPix[i+2] = c[2]
-	return
 }
 
 // SubImage returns an image representing the portion of the image p visible
@@ -139,18 +138,25 @@ func NewRGBImageFrom(m image.Image) *RGBImage {
 	if m, ok := m.(*RGBImage); ok {
 		return m
 	}
-
-	// convert to RGBImage
 	b := m.Bounds()
 	rgb := NewRGBImage(b)
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			pr, pg, pb, _ := m.At(x, y).RGBA()
-			rgb.SetRGB(x, y, [3]uint8{
-				uint8(pr >> 8),
-				uint8(pg >> 8),
-				uint8(pb >> 8),
-			})
+
+	// draw.Draw has zero-allocation fast paths for all common source types;
+	// fall through it into an RGBA buffer, then drop alpha.
+	src, ok := m.(*image.RGBA)
+	if !ok {
+		tmp := image.NewRGBA(b)
+		draw.Draw(tmp, b, m, b.Min, draw.Src)
+		src = tmp
+	}
+	w, h := b.Dx(), b.Dy()
+	for y := 0; y < h; y++ {
+		srow := src.Pix[y*src.Stride:]
+		drow := rgb.XPix[y*rgb.XStride:]
+		for x := 0; x < w; x++ {
+			drow[x*3+0] = srow[x*4+0]
+			drow[x*3+1] = srow[x*4+1]
+			drow[x*3+2] = srow[x*4+2]
 		}
 	}
 	return rgb

@@ -39,15 +39,15 @@ func clearOldGenFiles() {
 }
 
 func genIncludeFiles() {
-	ss := parseCMakeListsTxt("internal/libwebp-1.4.0/CMakeLists.txt", "WEBP_SRC_DIR", "*.c")
+	ss := parseCMakeListsTxt("internal/libwebp-1.6.0/CMakeLists.txt", "WEBP_SRC_DIR", "*.c")
 
-	files, err := findFiles("internal/libwebp-1.4.0/src/mux", "*.c")
+	files, err := findFiles("internal/libwebp-1.6.0/src/mux", "*.c")
 	if err != nil {
 		log.Fatal(err)
 	}
 	ss = append(ss, files...)
 
-	files, err = findFiles("internal/libwebp-1.4.0/sharpyuv", "*.c")
+	files, err = findFiles("internal/libwebp-1.6.0/sharpyuv", "*.c")
 	if err != nil {
 		log.Fatal(err)
 	}

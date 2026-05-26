@@ -9,7 +9,7 @@ package webp
 
 import (
 	"image"
-	"image/color"
+	"image/draw"
 	"io"
 	"os"
 	"reflect"
@@ -22,10 +22,6 @@ type Options struct {
 	Lossless bool
 	Quality  float32 // 0 ~ 100
 	Exact    bool    // Preserve RGB values in transparent area.
-}
-
-type colorModeler interface {
-	ColorModel() color.Model
 }
 
 func Save(name string, m image.Image, opt *Options) (err error) {
@@ -155,12 +151,7 @@ func toGrayImage(m image.Image) *image.Gray {
 	}
 	b := m.Bounds()
 	gray := image.NewGray(b)
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			c := color.GrayModel.Convert(m.At(x, y)).(color.Gray)
-			gray.SetGray(x, y, c)
-		}
-	}
+	draw.Draw(gray, b, m, b.Min, draw.Src)
 	return gray
 }
 
@@ -170,17 +161,6 @@ func toRGBAImage(m image.Image) *image.RGBA {
 	}
 	b := m.Bounds()
 	rgba := image.NewRGBA(b)
-	dstColorRGBA64 := &color.RGBA64{}
-	dstColor := color.Color(dstColorRGBA64)
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			pr, pg, pb, pa := m.At(x, y).RGBA()
-			dstColorRGBA64.R = uint16(pr)
-			dstColorRGBA64.G = uint16(pg)
-			dstColorRGBA64.B = uint16(pb)
-			dstColorRGBA64.A = uint16(pa)
-			rgba.Set(x, y, dstColor)
-		}
-	}
+	draw.Draw(rgba, b, m, b.Min, draw.Src)
 	return rgba
 }
