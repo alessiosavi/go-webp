@@ -105,6 +105,52 @@ if err != nil {
 }
 ```
 
+Performance and platform notes
+==============================
+
+### CPU baseline
+
+- **x86-64**: the cgo build enables `-msse4.1` by default. The minimum
+  supported CPU is therefore an Intel Nehalem (2008) or AMD Bulldozer (2011).
+- **arm64**: libwebp's NEON DSP routines are used automatically. All
+  optimizations except the x86 `-msse4.1` flag are architecture-neutral and
+  apply to AWS Graviton (Graviton 1/2/3/4) as well as Apple Silicon.
+
+### Optional Graviton tuning
+
+To tune for a specific Graviton generation (not the default — pins the binary
+to one CPU family):
+
+```bash
+CGO_CFLAGS="-O2 -mcpu=neoverse-n1" go build ./...   # Graviton 2
+CGO_CFLAGS="-O2 -mcpu=neoverse-v1" go build ./...   # Graviton 3
+CGO_CFLAGS="-O2 -mcpu=neoverse-v2" go build ./...   # Graviton 4
+```
+
+To benchmark on Graviton, ssh to the instance and run `bash bench/run_graviton.sh`.
+
+### Zero-allocation decode API
+
+For hot decode loops, reuse a destination buffer with the `*Into` variants:
+
+```go
+import "image"
+
+dst := image.NewRGBA(image.Rect(0, 0, width, height))
+for _, data := range frames {
+    if err := webp.DecodeRGBAInto(data, dst); err != nil {
+        return err
+    }
+    // ... use dst.Pix; do NOT keep a reference, it's reused next iteration ...
+}
+```
+
+`DecodeRGBAInto`, `DecodeRGBInto`, and `DecodeGrayInto` decode directly into
+the caller's buffer without allocating an intermediate copy. The destination
+buffer must already have the correct dimensions matching the WebP image; otherwise
+the function returns an error.
+
+
 Give a Star! ⭐
 ===============
 
