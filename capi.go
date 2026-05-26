@@ -18,7 +18,8 @@ package webp
 #cgo CFLAGS: -I./internal/libwebp-1.6.0/
 #cgo CFLAGS: -I./internal/libwebp-1.6.0/src/
 #cgo CFLAGS: -I./internal/include/
-#cgo CFLAGS: -Wno-pointer-sign -DWEBP_USE_THREAD
+#cgo CFLAGS: -Wno-pointer-sign -DWEBP_USE_THREAD -DNDEBUG
+#cgo amd64,386 CFLAGS: -msse4.1
 #cgo !windows LDFLAGS: -lm
 
 #include "webp.h"
