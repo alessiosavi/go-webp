@@ -200,14 +200,15 @@ int webpDecodeGrayInto(const uint8_t* data, size_t data_size,
 	config.options.use_threads = 1;
 	config.output.colorspace = MODE_YUV;
 	int status = WebPDecode(data, data_size, &config);
-	if (status != VP8_STATUS_OK) { return status; }
-	int yStride = config.output.u.YUVA.y_stride;
-	const uint8_t* src = config.output.u.YUVA.y;
-	uint8_t* dst = out;
-	for (int i = 0; i < height; ++i) {
-		memmove(dst, src, width);
-		src += yStride;
-		dst += outStride;
+	if (status == VP8_STATUS_OK) {
+		int yStride = config.output.u.YUVA.y_stride;
+		const uint8_t* src = config.output.u.YUVA.y;
+		uint8_t* dst = out;
+		for (int i = 0; i < height; ++i) {
+			memmove(dst, src, width);
+			src += yStride;
+			dst += outStride;
+		}
 	}
 	WebPFreeDecBuffer(&config.output);
 	return status;
