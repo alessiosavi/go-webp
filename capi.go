@@ -65,6 +65,8 @@ func webpDecodeInto(data, dst []byte, w, h, channels int) error {
 		res = C.webpDecodeRGBInto(src, C.size_t(len(data)), C.int(w), C.int(h), C.int(3*w), out)
 	case 4:
 		res = C.webpDecodeRGBAInto(src, C.size_t(len(data)), C.int(w), C.int(h), C.int(4*w), out)
+	default:
+		return errors.New("webpDecodeInto: unsupported channels")
 	}
 	if res != C.VP8_STATUS_OK {
 		return errors.New("webpDecodeInto: decode failed")
